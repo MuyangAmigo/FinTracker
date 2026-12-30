@@ -205,90 +205,108 @@ export function usePreferences() {
   return useContext(PreferencesContext);
 }
 
-export function DisplayControls({
-  variant,
-  compact = false,
-}: {
-  variant: "landing" | "sidebar";
-  compact?: boolean;
-}) {
+export function DisplayControls({ variant }: { variant: "landing" | "header" }) {
   const { locale, t, resolvedTheme, toggleLocale, toggleTheme } = usePreferences();
   const isDark = resolvedTheme === "dark";
+  const targetLocale: Locale = locale === "zh-CN" ? "en" : "zh-CN";
   const langAria =
     locale === "zh-CN" ? t.controls.switchToEnglish : t.controls.switchToChinese;
   const themeAria = isDark ? t.controls.switchToLight : t.controls.switchToDark;
-  const themeLabel = isDark ? t.controls.lightLabel : t.controls.darkLabel;
-
-  const buttonClass =
-    variant === "sidebar" ? "sidebar-control-button" : "display-control-button";
 
   return (
     <div
-      className={`display-controls ${variant === "sidebar" ? "sidebar-controls" : "landing-controls"}`}
+      className={`display-controls ${variant === "header" ? "header-controls" : "landing-controls"}`}
       role="group"
       aria-label={t.controls.groupLabel}
     >
-      <button
-        type="button"
-        className={buttonClass}
-        aria-label={langAria}
-        title={langAria}
-        onClick={toggleLocale}
-      >
-        <svg
-          className="ui-icon"
-          width={18}
-          height={18}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      <div className="control-capsule control-capsule-expandable">
+        <div className="control-capsule-tray">
+          <div className="control-capsule-tray-inner">
+            <button
+              type="button"
+              className="control-capsule-button lang-toggle"
+              aria-label={langAria}
+              title={langAria}
+              onClick={toggleLocale}
+            >
+              {targetLocale === "en" ? (
+                <svg
+                  className="lang-toggle-icon"
+                  data-lang-icon="en"
+                  width={20}
+                  height={20}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="4.5" />
+                  <path d="M10.4 8.5H6.8v7h3.6M6.8 12h3M12.9 15.5v-7l4.3 7v-7" />
+                </svg>
+              ) : (
+                <svg
+                  className="lang-toggle-icon"
+                  data-lang-icon="zh"
+                  width={20}
+                  height={20}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="4.5" />
+                  <rect x="6.8" y="9" width="10.4" height="5.4" rx="0.8" />
+                  <path d="M12 6.5v11" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="control-capsule-button theme-toggle"
+          data-theme-resolved={resolvedTheme}
+          aria-label={themeAria}
+          title={themeAria}
+          onClick={toggleTheme}
         >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3.6 9h16.8M3.6 15h16.8" />
-          <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-        </svg>
-        {!compact && (
-          <span className="control-label">
-            <span className={locale === "zh-CN" ? "pref-active" : undefined}>中文</span>
-            {" / "}
-            <span className={locale === "en" ? "pref-active" : undefined}>EN</span>
-          </span>
-        )}
-      </button>
-      <button
-        type="button"
-        className={buttonClass}
-        aria-label={themeAria}
-        title={themeAria}
-        onClick={toggleTheme}
-      >
-        <svg
-          className="ui-icon"
-          width={18}
-          height={18}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {isDark ? (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
-            </>
-          ) : (
-            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
-          )}
-        </svg>
-        {!compact && <span className="control-label">{themeLabel}</span>}
-      </button>
+          <svg
+            className="theme-icon theme-icon-sun"
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg
+            className="theme-icon theme-icon-moon"
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20.3 15.1A8.5 8.5 0 0 1 8.9 3.7a8.5 8.5 0 1 0 11.4 11.4Z" />
+          </svg>
+        </button>
+      </div>
     </div>
   );
 }

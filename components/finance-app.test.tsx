@@ -1123,7 +1123,7 @@ describe("household interface", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByText(/¥/)).toBeNull();
   });
-  it("switches language and dark/light mode from the bottom landing controls and persists choices", async () => {
+  it("switches language and dark/light mode from the top-right landing header controls and persists choices", async () => {
     mocks.getAllAccounts.mockReturnValue([]);
     const view = render(<FinanceApp page="dashboard" />);
     await waitFor(() =>
@@ -1132,10 +1132,14 @@ describe("household interface", () => {
           .disabled,
       ).toBe(false),
     );
-    const controls = screen.getByRole("group", { name: "显示与语言设置" });
-    expect(view.container.querySelector(".landing-main")!.lastElementChild).toBe(
-      controls,
-    );
+    const banner = screen.getByRole("banner");
+    const controls = within(banner).getByRole("group", { name: "显示与语言设置" });
+    expect(banner.lastElementChild).toBe(controls);
+    const capsule = controls.querySelector(".control-capsule.control-capsule-expandable");
+    expect(capsule).not.toBeNull();
+    expect(capsule?.querySelector(".control-capsule-tray .lang-toggle")).not.toBeNull();
+    expect(capsule?.querySelector('.lang-toggle [data-lang-icon="en"]')).not.toBeNull();
+    expect(capsule?.lastElementChild?.classList.contains("theme-toggle")).toBe(true);
 
     fireEvent.click(
       within(controls).getByRole("button", { name: "切换为英文 (Switch to English)" }),
@@ -1146,10 +1150,14 @@ describe("household interface", () => {
       "Live well, keep clear records.",
     );
     expect(screen.getByRole("button", { name: "Sign in with Microsoft" })).toBeTruthy();
+    expect(capsule?.querySelector('.lang-toggle [data-lang-icon="zh"]')).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeTruthy();
+    expect(
+      capsule?.querySelector('.theme-toggle[data-theme-resolved="dark"]'),
+    ).not.toBeNull();
 
     view.unmount();
     render(<FinanceApp page="dashboard" />);
@@ -1166,16 +1174,14 @@ describe("household interface", () => {
       "把生活过好，把账记清。",
     );
   });
-  it("switches language and theme from the bottom of the workspace sidebar, including when collapsed", async () => {
+  it("switches language and theme from the top-right workspace header, including when sidebar is collapsed", async () => {
     const view = render(<FinanceApp page="dashboard" />);
     await screen.findByRole("heading", { name: "收支" });
-    const sidebar = view.container.querySelector(".sidebar")!;
-    const controls = within(sidebar as HTMLElement).getByRole("group", {
+    const heading = view.container.querySelector(".page-heading")!;
+    const controls = within(heading as HTMLElement).getByRole("group", {
       name: "显示与语言设置",
     });
-    expect(controls.nextElementSibling).toBe(
-      screen.getByRole("button", { name: "收起导航栏" }),
-    );
+    expect(heading.lastElementChild).toBe(controls);
 
     fireEvent.click(
       within(controls).getByRole("button", { name: "切换为英文 (Switch to English)" }),
@@ -1191,7 +1197,7 @@ describe("household interface", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-    const collapsedControls = within(sidebar as HTMLElement).getByRole("group", {
+    const collapsedControls = within(heading as HTMLElement).getByRole("group", {
       name: "Display and language settings",
     });
     expect(

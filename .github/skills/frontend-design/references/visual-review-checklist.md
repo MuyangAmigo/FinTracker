@@ -27,7 +27,7 @@ Inspect rendered desktop (`1440px`) and mobile (`390px`) screenshots in both **l
 
 - [ ] **Zero horizontal page overflow**: Full-page viewport never scrolls horizontally; only intentional `.table-scroll`, `.board-scroll`, and `.chart-scroll` regions scroll internally.
 - [ ] **Touch targets**: Every visible button, input, select, and toggle meets the `44px` minimum height without colliding with neighbors.
-- [ ] **Navigation reflow**: Sidebar cleanly becomes a 4-column top navigation bar (`56px` items) with a 2-column language/theme row below it; collapse button stays neatly anchored top-right.
+- [ ] **Navigation reflow**: Sidebar cleanly becomes a 4-column top navigation bar (`56px` items), the collapse button stays anchored top-right, and the merged language/theme control capsule aligns top-right with the page header.
 - [ ] **Metric & card reflow**: 4-column metrics cleanly reflow into 2×2 grids with balanced borders; currency figures stay legible without awkward character splits.
 - [ ] **Scroll hints & modals**: Mobile scroll hints appear for wide charts/tables/boards; dialogs remain centered with `16px` horizontal viewport margins and zero clipping.
 
