@@ -140,28 +140,40 @@ try {
       if ((await page.locator(".landing-feature").count()) !== 3)
         throw new Error(`Missing landing features: ${path}`);
       const layoutError = await page.evaluate(() => {
+        const header = document.querySelector<HTMLElement>("header.topbar")!;
+        const brandAccess = header.querySelector<HTMLElement>(".brand-access")!;
         const main = document.querySelector<HTMLElement>(".landing-main")!;
         const hero = document.querySelector<HTMLElement>(".landing-hero")!;
         const features = document.querySelector<HTMLElement>(".landing-features")!;
-        const setup = document.querySelector<HTMLElement>(".landing-setup");
-        const controls = document.querySelector<HTMLElement>(".landing-controls");
-        if (!controls) return "Missing bottom display and language controls";
+        const controls = header.querySelector<HTMLElement>(".landing-controls");
+        if (!controls) return "Missing top-right display and language controls in header";
+        const headerBox = header.getBoundingClientRect();
+        const brandBox = brandAccess.getBoundingClientRect();
         const mainBox = main.getBoundingClientRect();
         const featuresBox = features.getBoundingClientRect();
-        const aboveControls = (setup ?? features).getBoundingClientRect();
         const controlsBox = controls.getBoundingClientRect();
-        const paddingBottom = parseFloat(getComputedStyle(main).paddingBottom);
-        if (Math.abs(mainBox.bottom - controlsBox.bottom - paddingBottom) > 1)
-          return "Bottom controls are not anchored at the page bottom";
-        if (controlsBox.top < aboveControls.bottom - 1)
-          return "Bottom controls overlap features or setup notice";
+        const headerPaddingRight = parseFloat(getComputedStyle(header).paddingRight);
+        const mainPaddingRight = parseFloat(getComputedStyle(main).paddingRight);
+        if (Math.abs(headerBox.right - controlsBox.right - headerPaddingRight) > 1)
+          return "Header controls are not aligned to the top right of the header";
+        if (Math.abs(mainBox.right - mainPaddingRight - controlsBox.right) > 1)
+          return "Header controls are not aligned with the landing content right edge";
+        if (controlsBox.left < brandBox.right - 1)
+          return "Header controls overlap the brand in the topbar";
+        if (
+          Math.abs(
+            (controlsBox.top + controlsBox.bottom) / 2 -
+              (brandBox.top + brandBox.bottom) / 2,
+          ) > 2
+        )
+          return "Header controls are not vertically aligned with the header brand";
         if (mainBox.bottom < window.innerHeight - 1)
           return "Landing page does not fill the viewport";
         if (featuresBox.top < hero.getBoundingClientRect().bottom - 1)
           return "Feature row overlaps the hero";
         for (const button of controls.querySelectorAll<HTMLButtonElement>("button")) {
           if (button.getBoundingClientRect().height < 43)
-            return "Bottom control button is smaller than 44px touch target";
+            return "Header control button is smaller than 44px touch target";
         }
         for (const feature of features.querySelectorAll(".landing-feature")) {
           const top = feature.querySelector(".landing-feature-top")!;
@@ -317,7 +329,15 @@ try {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 1;
       const context = canvas.getContext("2d")!;
-      const lightness = scheme === "dark" ? [18, 20, 22, 24] : [96, 97, 98, 99];
+      const expectedSurfaces =
+        scheme === "dark"
+          ? [
+              "oklch(22% 0.004 75)",
+              "oklch(24% 0.004 75)",
+              "oklch(26% 0.004 75)",
+              "oklch(28% 0.004 75)",
+            ]
+          : ["#faf9f5", "oklch(96% 0.006 75)", "oklch(98% 0.006 75)", "oklch(100% 0 75)"];
       return {
         border,
         focusedBorder,
@@ -327,28 +347,29 @@ try {
         numeric: inputStyle.fontVariantNumeric,
         wrap: getComputedStyle(fixture.querySelector("p")!).textWrapStyle,
         iconOffset: parseFloat(iconStyle.top) / parseFloat(iconStyle.fontSize),
-        surfaces: lightness.map((value, level) =>
+        surfaces: expectedSurfaces.map((expected, level) =>
           [
             getComputedStyle(document.documentElement)
               .getPropertyValue(`--surface-${level}`)
               .trim(),
-            `oklch(${value}% 0.006 150)`,
+            expected,
           ].map((color) => {
             context.fillStyle = color;
             context.fillRect(0, 0, 1, 1);
             return Array.from(context.getImageData(0, 0, 1, 1).data);
           }),
         ),
-        focusColors: ["--focus-inner", ...lightness.map((_, i) => `--surface-${i}`)].map(
-          (token) => {
-            context.clearRect(0, 0, 1, 1);
-            context.fillStyle = getComputedStyle(document.documentElement)
-              .getPropertyValue(token)
-              .trim();
-            context.fillRect(0, 0, 1, 1);
-            return Array.from(context.getImageData(0, 0, 1, 1).data);
-          },
-        ),
+        focusColors: [
+          "--focus-inner",
+          ...expectedSurfaces.map((_, i) => `--surface-${i}`),
+        ].map((token) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = getComputedStyle(document.documentElement)
+            .getPropertyValue(token)
+            .trim();
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data);
+        }),
       };
     }, colorScheme);
     const expectedWeights =
@@ -498,7 +519,22 @@ try {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${root}/`);
-  await page.locator(".landing-controls").waitFor();
+  const landingCapsule = page.locator(".landing-controls .control-capsule");
+  await landingCapsule.waitFor();
+  const collapsedBox = (await landingCapsule.boundingBox())!;
+  const themeBeforeHover = (await landingCapsule.locator(".theme-toggle").boundingBox())!;
+  if (collapsedBox.width > 58)
+    throw new Error(
+      `Landing control capsule should collapse on pointer devices, got ${collapsedBox.width}px`,
+    );
+  await landingCapsule.hover();
+  await page.waitForFunction(() => {
+    const capsule = document.querySelector(".landing-controls .control-capsule");
+    return Boolean(capsule && capsule.getBoundingClientRect().width >= 96);
+  });
+  const themeAfterHover = (await landingCapsule.locator(".theme-toggle").boundingBox())!;
+  if (Math.abs(themeBeforeHover.x - themeAfterHover.x) > 1)
+    throw new Error("Pinned theme toggle shifted while expanding the landing capsule");
   await page.getByRole("button", { name: "切换为英文 (Switch to English)" }).click();
   await page.getByRole("button", { name: "Sign in with Microsoft" }).waitFor();
   if ((await page.evaluate(() => document.documentElement.lang)) !== "en")
@@ -509,11 +545,40 @@ try {
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "light")
     throw new Error("Theme toggle did not switch data-theme to light");
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => {
+    const capsule = document.querySelector(".landing-controls .control-capsule");
+    return Boolean(capsule && capsule.getBoundingClientRect().width <= 58);
+  });
+  await landingCapsule.locator(".lang-toggle").focus();
+  await page.keyboard.press("Tab");
+  await page.waitForFunction(() => {
+    const capsule = document.querySelector(".landing-controls .control-capsule");
+    return Boolean(capsule && capsule.getBoundingClientRect().width >= 96);
+  });
   await page.evaluate(() => {
     window.localStorage.clear();
     delete document.documentElement.dataset.theme;
     document.documentElement.lang = "zh-CN";
   });
+  const touchContext = await browser.newContext({
+    viewport: { width: 390, height: 1000 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const touchPage = await touchContext.newPage();
+    await touchPage.goto(`${root}/`);
+    const touchCapsule = touchPage.locator(".landing-controls .control-capsule");
+    await touchCapsule.waitFor();
+    const touchBox = (await touchCapsule.boundingBox())!;
+    if (touchBox.width < 96)
+      throw new Error(
+        `Touch devices must keep the control capsule expanded, got ${touchBox.width}px`,
+      );
+  } finally {
+    await touchContext.close();
+  }
   const stylesheets = await page
     .locator('link[rel="stylesheet"]')
     .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
@@ -789,6 +854,49 @@ try {
         }
       }
     }
+    await renderWorkspace("dashboard-collapsed");
+    await workspace.setViewportSize({ width: 1440, height: 1000 });
+    const headerCapsule = workspace.locator(".header-controls .control-capsule");
+    const headingBox = (await workspace.locator(".page-heading").boundingBox())!;
+    const headingTextBox = (await workspace
+      .locator(".page-heading > div:first-child")
+      .boundingBox())!;
+    const headerCollapsedBox = (await headerCapsule.boundingBox())!;
+    const headerThemeBefore = (await headerCapsule
+      .locator(".theme-toggle")
+      .boundingBox())!;
+    if (
+      headerCollapsedBox.width > 58 ||
+      Math.abs(
+        headingBox.x +
+          headingBox.width -
+          (headerCollapsedBox.x + headerCollapsedBox.width),
+      ) > 1 ||
+      Math.abs(headingBox.y - headerCollapsedBox.y) > 2
+    )
+      issues.push(
+        `${colorScheme}: Workspace header capsule is not top-right aligned (${JSON.stringify(headerCollapsedBox)} vs ${JSON.stringify(headingBox)})`,
+      );
+    await headerCapsule.hover();
+    await workspace.waitForFunction(() => {
+      const capsule = document.querySelector(".header-controls .control-capsule");
+      return Boolean(capsule && capsule.getBoundingClientRect().width >= 96);
+    });
+    const headerThemeAfter = (await headerCapsule
+      .locator(".theme-toggle")
+      .boundingBox())!;
+    const headingTextAfter = (await workspace
+      .locator(".page-heading > div:first-child")
+      .boundingBox())!;
+    if (Math.abs(headerThemeBefore.x - headerThemeAfter.x) > 1)
+      issues.push(
+        `${colorScheme}: Pinned theme toggle shifted while expanding the workspace header capsule`,
+      );
+    if (Math.abs(headingTextBox.width - headingTextAfter.width) > 1)
+      issues.push(
+        `${colorScheme}: Page header text shifted while expanding the workspace header capsule`,
+      );
+    await workspace.mouse.move(0, 0);
     await renderWorkspace("ledger-dialog");
     const field = workspace.getByLabel("Salary 金额");
     const border = await field.evaluate(

@@ -220,7 +220,6 @@ function Landing() {
           </a>
         </div>
       )}
-      <DisplayControls variant="landing" />
     </>
   );
 }
@@ -449,7 +448,6 @@ export function FinanceApp({ page }: { page: Page }) {
               );
             })}
           </nav>
-          <DisplayControls variant="sidebar" compact={collapsed} />
           <button
             className="sidebar-toggle"
             aria-label={collapsed ? t.nav.expand : t.nav.collapse}
@@ -480,6 +478,7 @@ export function FinanceApp({ page }: { page: Page }) {
                 }
               />
             </div>
+            <DisplayControls variant="landing" />
           </header>
         )}
         <main className={signedIn ? "finance-main" : "landing-main"}>
@@ -489,6 +488,7 @@ export function FinanceApp({ page }: { page: Page }) {
                 <h1>{t.pages[page][0]}</h1>
                 <p>{t.pages[page][1]}</p>
               </div>
+              <DisplayControls variant="header" />
             </div>
           )}
           {error && (

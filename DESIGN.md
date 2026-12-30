@@ -39,11 +39,11 @@ FinTracker renders two visually distinct surfaces that share **one identical geo
 
 1. **Signed-out Private Landing (`.guest-shell`)**
    - **Layout**: Ant Design Top-Bottom centered layout (`1152px` inner content width, `1248px` max container with `48px` desktop side margins).
-   - **Palette**: Calm botanical green on perceptual OKLCH neutral surfaces (`--surface-0` through `--surface-3`: `96%–99%` light, `18%–24%` dark).
+   - **Palette**: Calm botanical green accent on Travel Journal's warm ivory light surfaces (`#faf9f5` canvas, `oklch(96%..100% 0.006/0 75)`) and warm charcoal dark surfaces (`oklch(22%..28% 0.004 75)`).
    - **Constraint**: Zero financial controls or fabricated records before authentication.
 2. **Signed-in Financial Workspace (`.finance-shell`)**
    - **Layout**: Ant Design / IBM Carbon Left-Right hybrid layout (`232px` fixed collapsible sidebar, `88px` collapsed rail, fluid workspace capped at `1600px`).
-   - **Palette**: High-legibility slate and cobalt (`#285bdd` light / `#91b3ff` dark) with dark persistent navigation (`#1c2a3a` / `#0c131d`) to separate chrome from analytical content.
+   - **Palette**: High-legibility cobalt accent (`#285bdd` light / `#91b3ff` dark) on Travel Journal's warm ivory light (`#faf9f5` / `#ffffff` / `oklch(96% 0.006 75)`) and warm charcoal dark (`oklch(22%..28% 0.004 75)`) surfaces, with dark charcoal persistent navigation (`oklch(22% 0.004 75)` light / `oklch(18% 0.004 75)` dark).
 
 ---
 
@@ -74,7 +74,7 @@ FinTracker renders two visually distinct surfaces that share **one identical geo
 
 ### 3.3 Canonical Page Layouts
 
-- **Landing (`/`, signed out)**: 2-column hero (`1.1fr : 1fr`, `48px` gap) above a 3-column feature row (`48px` gap) and bottom-anchored display/language controls.
+- **Landing (`/`, signed out)**: Top header pairing the left brand/sign-in access with the top-right display/language control capsule, followed by a 2-column hero (`1.1fr : 1fr`, `48px` gap) above a 3-column feature row (`48px` gap).
 - **Annual Overview (Dashboard)**:
   - Band 1 (`Cash Flow`): 2-pane `.overview-hero` (`2.2fr : 1fr`, `24px` gap) pairing `.hero-chart` (must occupy **>50%** of first-screen content area at `>= 1280px` with all 12 month labels above the fold) and `.annual-figures` summary card.
   - Band 2 (`Assets`, `48px` below Band 1): `.asset-overview` (`minmax(240px, 0.9fr) minmax(0, 2fr)`, `32px` gap) pairing total valuation with the donut composition panel.
@@ -122,14 +122,14 @@ All tokens are defined in `app/globals.css` in three explicit layers (`Primitive
 
 ### 4.2 Border Radius Scale (6 Unified Tokens)
 
-| Token           | Value    | Approved Components                                                                                                                                                                                       |
-| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--radius-xs`   | `2px`    | Chart bar top corners (`2px 2px 0 0`), chart legend squares                                                                                                                                               |
-| `--radius-sm`   | `4px`    | Status chips (`.record-state`), tags (`.owner-tag`, `.mini-tag`, `.old-balance`), inner `.view-switch button`, focusable `.chart-scroll`                                                                  |
-| `--radius-md`   | `8px`    | Buttons (`.primary-button`, `.secondary-button`, `.text-button`, `.display-control-button`), inputs & selects, `.nav-item`, `.sidebar-toggle`, `.view-switch`, `.month-card`, `.alert`, `.skeleton-block` |
-| `--radius-lg`   | `12px`   | Major surfaces: `.panel`, `.annual-figures`, `.account-actions`, `.asset-summary`, `.modal`, `.loading-banner`, `.save-bar`, `.landing-label`, `.landing-setup`                                           |
-| `--radius-xl`   | `16px`   | `.boot-loading-card`, `.empty-icon`, `.landing-notebook` outer corners                                                                                                                                    |
-| `--radius-full` | `9999px` | `.profile-avatar`, `.login-button`, `.status-dot`, `.nav-dot`, `.donut`, `.loading-spinner`, `.boot-loading-track`                                                                                        |
+| Token           | Value    | Approved Components                                                                                                                                                            |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--radius-xs`   | `2px`    | Chart bar top corners (`2px 2px 0 0`), chart legend squares                                                                                                                    |
+| `--radius-sm`   | `4px`    | Status chips (`.record-state`), tags (`.owner-tag`, `.mini-tag`, `.old-balance`), inner `.view-switch button`, focusable `.chart-scroll`                                       |
+| `--radius-md`   | `8px`    | Buttons (`.primary-button`, `.secondary-button`, `.text-button`), inputs & selects, `.nav-item`, `.sidebar-toggle`, `.view-switch`, `.month-card`, `.alert`, `.skeleton-block` |
+| `--radius-lg`   | `12px`   | Major surfaces: `.panel`, `.annual-figures`, `.account-actions`, `.asset-summary`, `.modal`, `.loading-banner`, `.save-bar`, `.landing-label`, `.landing-setup`                |
+| `--radius-xl`   | `16px`   | `.boot-loading-card`, `.empty-icon`, `.landing-notebook` outer corners                                                                                                         |
+| `--radius-full` | `9999px` | `.profile-avatar`, `.login-button`, `.control-capsule`, `.control-capsule-button`, `.status-dot`, `.nav-dot`, `.donut`, `.loading-spinner`, `.boot-loading-track`              |
 
 **Concentric Nesting Rule**: When a rounded element sits inside a padded rounded container, set `inner-radius = max(4px, outer-radius - container-padding)`. Example: `.view-switch` (`8px` radius, `4px` padding) contains buttons with `--radius-sm` (`4px`).
 
@@ -184,8 +184,9 @@ All tokens are defined in `app/globals.css` in three explicit layers (`Primitive
 
 ### 4.5 Color, Surface, Focus & Motion Tokens
 
-- **Guest Surfaces (`:root`)**: Perceptual OKLCH ladder `--surface-0`..`--surface-3` (`oklch(96%..99% 0.006 150)` light; `oklch(18%..24% 0.006 150)` dark).
-- **Workspace Surfaces (`.finance-shell`)**: Light `#f2f4f7 / #ffffff / #f7f9fc`, Dark `#111923 / #192330 / #202e3e`; dark sidebar `--nav-surface` (`#1c2a3a` / `#0c131d`) and `--nav-active` (`#2b4165` / `#23395a`).
+- **Guest Surfaces (`:root`)**: Travel Journal neutral palette — Light `#faf9f5` / `oklch(96% 0.006 75)` / `oklch(98% 0.006 75)` / `oklch(100% 0 75)` with `#222222` / `#6a6a6a` text; Dark `oklch(22%..28% 0.004 75)` with `#e8e8e6` / `#b7b7ba` text.
+- **Workspace Surfaces (`.finance-shell`)**: Same Travel Journal white and dark neutral palette — Light `#faf9f5` canvas, `#ffffff` (`oklch(100% 0 75)`) cards/modals, `oklch(96% 0.006 75)` headers/hover; Dark `oklch(22%..28% 0.004 75)`; dark charcoal sidebar `--nav-surface` (`oklch(22% 0.004 75)` light / `oklch(18% 0.004 75)` dark) and `--nav-active` (`oklch(28% 0.004 75)` / `oklch(26% 0.004 75)`).
+- **Merged Control Capsule (`.control-capsule`)**: Language (`EN`/`中`) and theme (Moon/Sun) switches share one pill capsule (`44×44px` circular hit targets) placed at the top right, aligned with the landing `.topbar` and workspace `.page-heading`. On pointer-hover devices it stays collapsed to the pinned theme toggle and expands leftward on hover or keyboard `:focus-visible` without shifting adjacent header text; touch devices keep both controls expanded and directly tappable.
 - **Semantic Status Tokens**: `--success` / `--success-soft`, `--warning` / `--warning-soft`, `--error` / `--error-soft`, `--accent-soft`, `--on-accent`, and 6 distinct accessible chart tokens (`--chart-income`, `--chart-expense`, `--chart-category-1..6`).
 - **Contrast Invariant**: Every visible text element must achieve **>= 4.5:1** contrast (`>= 3:1` for large text `>= 24px` or `>= 18.66px` bold); `--focus-inner` must be opaque and achieve **>= 3:1** against all four surface levels (`--surface-0..3`).
 - **Focus Ring Invariant**: Inputs/selects keep an unchanged border and render a double shadow ring (`0 0 0 2px var(--focus-inner), 0 0 0 5px var(--focus-outer)`); buttons/links/summaries use `2px solid var(--green)` with `4px` offset (or `-4px` inset inside clipped containers like `.references > summary`). Under `@media (forced-colors: active)`, inputs/selects switch to `outline: 2px solid Highlight; box-shadow: none;`.
@@ -230,13 +231,13 @@ In component rules inside `app/globals.css` (outside `:root` / theme token block
 
 FinTracker uses **four canonical breakpoints** defining five viewport tiers:
 
-| Tier                       | Viewport Range                       | Media Query                  | Page Padding (`y / x`)                | Section Gap | Navigation                                  | Multi-Column Reflow                                                                                                        |
-| -------------------------- | ------------------------------------ | ---------------------------- | ------------------------------------- | ----------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Mobile (`xs`)**          | `320px–600px`                        | `@media (max-width: 600px)`  | `24px / 16px` (landing `32px / 24px`) | `32px`      | Top 4-col bar (`56px` items) + 2-col prefs  | Single-column landing/forms/accounts; 2×2 metric grids; scroll hints visible                                               |
-| **Tablet (`sm`)**          | `601px–850px`                        | `@media (max-width: 850px)`  | `24px / 24px` (landing `40px / 32px`) | `48px`      | Top 4-col bar (`56px` items) + 2-col prefs  | Single-column landing hero; single-column workspace; table scroll hint visible                                             |
-| **Compact Desktop (`md`)** | `851px–1150px`                       | `@media (max-width: 1150px)` | `32px / 24px` (landing `40px / 32px`) | `48px`      | Left collapsible sidebar (`232px` / `88px`) | Stacked overview hero; 4-col horizontal annual metrics; static 2-col account actions above main; board scroll hint visible |
-| **Desktop (`lg`)**         | `1151px–1499px` (`1440px` canonical) | Default (no query)           | `32px / 32px` (landing `48px / 48px`) | `48px`      | Left collapsible sidebar (`232px` / `88px`) | 2-pane overview hero (`2.2fr : 1fr`); 4-col metrics; 3-col board; sticky right account rail (`2fr : 1fr`)                  |
-| **Wide Desktop (`xl`)**    | `>= 1500px` (`1600px` max cap)       | `@media (min-width: 1500px)` | `40px / 40px`                         | `48px`      | Left collapsible sidebar (`232px` / `88px`) | Same multi-pane structure centered inside `1600px` max container                                                           |
+| Tier                       | Viewport Range                       | Media Query                  | Page Padding (`y / x`)                | Section Gap | Navigation                                      | Multi-Column Reflow                                                                                                        |
+| -------------------------- | ------------------------------------ | ---------------------------- | ------------------------------------- | ----------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Mobile (`xs`)**          | `320px–600px`                        | `@media (max-width: 600px)`  | `24px / 16px` (landing `32px / 24px`) | `32px`      | Top 4-col bar (`56px` items); capsule in header | Single-column landing/forms/accounts; 2×2 metric grids; scroll hints visible                                               |
+| **Tablet (`sm`)**          | `601px–850px`                        | `@media (max-width: 850px)`  | `24px / 24px` (landing `40px / 32px`) | `48px`      | Top 4-col bar (`56px` items); capsule in header | Single-column landing hero; single-column workspace; table scroll hint visible                                             |
+| **Compact Desktop (`md`)** | `851px–1150px`                       | `@media (max-width: 1150px)` | `32px / 24px` (landing `40px / 32px`) | `48px`      | Left collapsible sidebar (`232px` / `88px`)     | Stacked overview hero; 4-col horizontal annual metrics; static 2-col account actions above main; board scroll hint visible |
+| **Desktop (`lg`)**         | `1151px–1499px` (`1440px` canonical) | Default (no query)           | `32px / 32px` (landing `48px / 48px`) | `48px`      | Left collapsible sidebar (`232px` / `88px`)     | 2-pane overview hero (`2.2fr : 1fr`); 4-col metrics; 3-col board; sticky right account rail (`2fr : 1fr`)                  |
+| **Wide Desktop (`xl`)**    | `>= 1500px` (`1600px` max cap)       | `@media (min-width: 1500px)` | `40px / 40px`                         | `48px`      | Left collapsible sidebar (`232px` / `88px`)     | Same multi-pane structure centered inside `1600px` max container                                                           |
 
 ---
 
