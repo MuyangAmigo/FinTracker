@@ -200,6 +200,19 @@ try {
       if ((await login.textContent()) !== "")
         throw new Error(`Profile login must be icon-only: ${path}`);
       const avatar = login.locator("img.profile-avatar");
+      await avatar.waitFor({ state: "visible" });
+      await page
+        .waitForFunction(
+          () => {
+            const image = document.querySelector<HTMLImageElement>(
+              "header img.profile-avatar",
+            );
+            return Boolean(image && image.complete && image.naturalWidth > 0);
+          },
+          undefined,
+          { timeout: 5000 },
+        )
+        .catch(() => {});
       if (
         !(await avatar.isVisible()) ||
         !(await avatar.evaluate(

@@ -39,7 +39,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
       - run: pnpm db:migrate
-      - run: pnpm lint && pnpm typecheck && pnpm test
+      - run: pnpm lint && pnpm typecheck && pnpm check:tokens && pnpm test
       - run: pnpm build && pnpm check:public && pnpm api:build
       - run: touch out/.nojekyll
       - uses: actions/configure-pages@v5

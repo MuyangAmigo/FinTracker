@@ -22,6 +22,7 @@
     "data:normalize": "tsx scripts/normalize.ts",
     "data:import": "tsx api/src/import.ts",
     "check:public": "tsx scripts/check-public.ts",
+    "check:tokens": "tsx scripts/check-design-tokens.ts",
     "test:browser": "tsx scripts/browser-check.ts"
   },
   "dependencies": {
