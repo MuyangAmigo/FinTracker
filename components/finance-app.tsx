@@ -117,6 +117,7 @@ function Avatar() {
   return (
     <Image
       unoptimized
+      loading="eager"
       src={`${publicConfig.basePath}/favicon.png`}
       alt=""
       width={40}
@@ -152,7 +153,7 @@ function Landing() {
           <div className="landing-orbit" />
           <div className="landing-notebook">
             <div className="notebook-heading">
-              <Icon name="home" size={21} />
+              <Icon name="home" size={20} />
               <span>{t.landing.notebookHeading}</span>
             </div>
             <div className="notebook-title">
@@ -173,7 +174,7 @@ function Landing() {
             </div>
             <div className="notebook-bottom">
               <span>{t.landing.notebookBottom}</span>
-              <Icon name="home" size={17} />
+              <Icon name="home" size={16} />
             </div>
           </div>
           <div className="landing-label label-income">
@@ -199,7 +200,7 @@ function Landing() {
           <article className="landing-feature" key={feature.number}>
             <div className="landing-feature-top">
               <span>{feature.number}</span>
-              <Icon name={feature.icon} size={22} />
+              <Icon name={feature.icon} size={24} />
             </div>
             <h2>{feature.title}</h2>
             <p>{feature.text}</p>
@@ -215,7 +216,7 @@ function Landing() {
             target="_blank"
             rel="noreferrer"
           >
-            {t.landing.setupGuide} <Icon name="arrow" size={14} />
+            {t.landing.setupGuide} <Icon name="arrow" size={16} />
           </a>
         </div>
       )}
@@ -227,7 +228,7 @@ function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="empty">
       <div className="empty-icon">
-        <Icon name="book" size={26} />
+        <Icon name="book" size={24} />
       </div>
       <h3>{title}</h3>
       <p>{text}</p>

@@ -8,6 +8,9 @@ Microsoft sign-in uses MSAL in the browser and bearer-token validation in the AP
 
 - Read [README.md](../README.md) for setup, financial semantics, authentication,
   private import/recovery, and deployment.
+- Read [DESIGN.md](../DESIGN.md) and follow
+  [the frontend design skill](skills/frontend-design/SKILL.md) before creating
+  or modifying any frontend page, component, or stylesheet.
 - Treat [the Prisma schema](../prisma/schema.prisma) and
   [migration history](../prisma/migrations/) as the database contract.
 - Use [shared finance helpers and schemas](../shared/finance.ts) for financial
@@ -28,6 +31,13 @@ Microsoft sign-in uses MSAL in the browser and bearer-token validation in the AP
 - Reuse [the finance interface](../components/finance-app.tsx) and
   [existing global styles](../app/globals.css). Preserve strict TypeScript and
   the existing import aliases.
+- Enforce the unified three-layer Design Tokens in [app/globals.css](../app/globals.css)
+  and [DESIGN.md](../DESIGN.md): never hardcode arbitrary spacing, border-radius,
+  font-size, component dimensions, raw colors outside the token block, or
+  non-canonical responsive breakpoints. After frontend changes, run
+  `pnpm check:tokens`, render real pages to screenshots via `pnpm test:browser`
+  (with `BROWSER_ARTIFACT_DIR` outside the repo), visually inspect alignment,
+  whitespace, visual hierarchy, and mobile adaptation, and auto-fix any issues.
 - Preserve static export, trailing-slash routes, and the configured base path
   in [next.config.ts](../next.config.ts). The default is `/FinTracker`, including
   local development; keep navigation and sign-in redirects base-path-aware.
@@ -92,6 +102,7 @@ pnpm test
 pnpm format:check
 pnpm build
 pnpm check:public
+pnpm check:tokens
 pnpm api:build
 ```
 
